@@ -1,0 +1,40 @@
+{
+  "solicitacao_id": "sol-001",
+  "tipo_fornecedor": "nacional",
+  "segmento": "tecnologia",
+  "compartilha_dados_pessoais": true,
+  "alocacao_mao_obra": false,
+  "itens": [
+    {
+      "tipo_documento_id": "doc-001",
+      "nome": "Cartão CNPJ",
+      "obrigatorio": true,
+      "status": "enviado"
+    },
+    {
+      "tipo_documento_id": "doc-002",
+      "nome": "Contrato Social",
+      "obrigatorio": true,
+      "status": "enviado"
+    },
+    {
+      "tipo_documento_id": "doc-003",
+      "nome": "Proposta Comercial",
+      "obrigatorio": true,
+      "status": "enviado"
+    },
+    {
+      "tipo_documento_id": "doc-004",
+      "nome": "Certidões negativas (CEIS/CNEP)",
+      "obrigatorio": true,
+      "status": "pendente"
+    },
+    {
+      "tipo_documento_id": "doc-005",
+      "nome": "Procuração do signatário",
+      "obrigatorio": false,
+      "status": "nao_aplicavel",
+      "justificativa_nao_aplicavel": "Sócio-administrador assina diretamente conforme contrato social"
+    }
+  ]
+}

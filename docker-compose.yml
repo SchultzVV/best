@@ -1,0 +1,54 @@
+services:
+  motor-triagem:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: motor-triagem:latest
+    container_name: motor-triagem
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    extra_hosts:
+      # permite o container alcançar serviços publicados no host (ex.: hsmart:5005)
+      - "host.docker.internal:host-gateway"
+    environment:
+      # ── Obrigatórias ────────────────────────────────────────────────────────
+      API_KEY: ${API_KEY}           # chave de autenticação (X-API-Key)
+      LLM_API_KEY: ${LLM_API_KEY}  # chave da API LLM (OpenAI/Groq/etc.)
+
+      # ── LLM (ajuste conforme o provider) ────────────────────────────────────
+      LLM_PROVIDER: ${LLM_PROVIDER:-hsmart}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-10}
+
+      # ── hsmart (ignorado quando LLM_PROVIDER != hsmart) ──────────────────
+      HSMART_URL: ${HSMART_URL:-http://host.docker.internal:5005}
+
+      # ── Thresholds (opcionais — usa defaults do código se não definidos) ─────
+      THRESHOLD_APROVACAO: ${THRESHOLD_APROVACAO:-70}
+      THRESHOLD_REPROVACAO: ${THRESHOLD_REPROVACAO:-30}
+
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    # Recursos conservadores para o microserviço especializado
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

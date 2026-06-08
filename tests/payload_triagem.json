@@ -1,0 +1,38 @@
+{
+  "solicitacao_id": "sol-001",
+  "tipo_fornecedor": "nacional",
+  "segmento": "tecnologia",
+  "compartilha_dados_pessoais": false,
+  "alocacao_mao_obra": false,
+  "observacao_geral": "Fornecedor com histórico de contratos anteriores sem ocorrências",
+  "documentos": [
+    {
+      "tipo_documento_id": "doc-001",
+      "nome": "Cartão CNPJ",
+      "texto_extraido": "CNPJ: 12.345.678/0001-90 SITUAÇÃO CADASTRAL: ATIVA DATA DE ABERTURA: 10/03/2015",
+      "observacao_acf": "CNPJ ativo e regular. Emissão recente.",
+      "status_acf": "aprovado"
+    },
+    {
+      "tipo_documento_id": "doc-002",
+      "nome": "Contrato Social",
+      "texto_extraido": "CONTRATO SOCIAL da empresa XYZ Tecnologia Ltda, registrado na Junta Comercial do Estado de São Paulo. Sócios signatários identificados e procuração em vigor.",
+      "observacao_acf": "Contrato social com ata de eleição atual. Representação legal confirmada.",
+      "status_acf": "aprovado"
+    },
+    {
+      "tipo_documento_id": "doc-003",
+      "nome": "Proposta Comercial",
+      "texto_extraido": "Proposta comercial para prestação de serviços de desenvolvimento de software. Valor: R$ 150.000,00. Vigência: 12 meses. Aprovado pelo gestor responsável.",
+      "observacao_acf": "Proposta dentro do valor de alçada. Vigência adequada.",
+      "status_acf": "aprovado"
+    },
+    {
+      "tipo_documento_id": "doc-004",
+      "nome": "Certidão Negativa Federal",
+      "texto_extraido": "Certidão Negativa de Débitos relativos aos Tributos Federais e à Dívida Ativa da União. Situação: REGULAR. Válido até 31/12/2026.",
+      "observacao_acf": "Certidão válida e dentro do prazo.",
+      "status_acf": "aprovado"
+    }
+  ]
+}

@@ -1,0 +1,612 @@
+PRD: MVP Solicitação de Contratos
+Versão: 1.4 (MVP) | Status: Em Definição
+
+1. Visão Geral e Contexto
+
+A TOTVS gerencia centenas de contratos distribuídos por múltiplas empresas do grupo. O processo atual é fragmentado em e-mails e planilhas, resultando em falta de rastreabilidade, riscos de auditoria e falhas no controle de renovações. Este MVP visa centralizar a governança de solicitação de contratos em uma interface única integrada ao ecossistema TOTVS (Protheus/Fluig), focando em eficiência operacional e segurança de dados.
+
+2. Objetivos do Produto e impacto esperado
+
+#
+Objetivo
+Impacto esperado
+1
+Eliminar controles manuais e descentralizados
+Redução de retrabalho e erros operacionais
+2
+Garantir conformidade documental e regulatória
+Aderência ao PI-CONTRFORN-01 e LGPD
+3
+Aumentar rastreabilidade no processo de solicitação de contratos
+Auditoria completa do ciclo de solicitação
+4
+Automatizar fluxos de aprovação
+Redução do tempo de ciclo de solicitação do contrato e garantir os aprovadores corretos
+5
+Integrar sistemas corporativos
+Eliminar reentrada de dados e inconsistências
+
+
+3. O Problema
+
+Falta de Rastreabilidade: Dificuldade em saber o status atual da solicitação de contrato, seja solicitações via suprimentos/Pedido de Compra ou diretamente da área solicitante.
+Processos Manuais: Triagem documental e controle do processo via e-mail e planilhas paralelas.
+Risco de Auditoria: Dificuldade em evidenciar conformidade documental. 
+Complexidade Multi-Filial: Necessidade de criar múltiplas solicitações para um único contrato que atende diversas unidades, ignorando alçadas consolidadas.
+
+4. Personas
+
+Solicitante (Áreas/Suprimentos): Precisa de agilidade e visibilidade do processo.
+Analista ACF: Atua na triagem técnica e documental (gatekeeper), realiza a administração de contratos.
+Gestor/Aprovador: Precisa de visão consolidada do valor total para aprovação de alçada.
+
+
+ Perfil
+Área
+Responsabilidades Principais
+Solicitante
+Diversas
+Criar e acompanhar solicitações de contrato
+Gestor de Contrato
+Diversas
+Aprovar solicitações no Fluig e monitorar solicitações de contratos da sua área 
+ACF
+Administração de Contratos
+Triagem, cadastro e manutenção da solicitação de contratos,
+Admin
+Administração do sistema
+Gerenciar usuários, perfis e configurações do sistema
+
+
+
+
+5. Diagnóstico: Situação Atual (AS-IS)
+
+5.1 Fluxo Atual
+
+Solicitação Manual (e-mail / verbal)
+        │
+        ▼
+Envio de Documentos via E-mail
+        │
+        ▼
+Aprovações via E-mail (descentralizadas)
+        │
+        ▼
+Cadastro em Planilhas (Excel)
+        │
+        ▼
+
+Controles em Planilhas (Excel)
+5.2. Ferramentas Atuais
+
+Planilhas (Excel): Controle manual de contratos e saldos
+E-mail: Comunicação, envio de documentos e aprovações
+ERP TOTVS (Protheus): Cadastro e financeiro
+FLUIG: Workflow (subutilizado)
+
+5.3 Problemas Identificados
+
+Retrabalhos e Erros
+- Classificação contábil inconsistente entre áreas
+- Controle manual de solicitações contratuais suscetível a falhas
+- Validações de solicitações de contratos por e-mails que podem se perder na quantidade de e-mails recebidos pela área.
+
+Gargalos Operacionais
+- Conferência documental realizada manualmente
+- Aprovações descentralizadas e sem rastreabilidade (via e-mail)
+
+
+6. Solução MVP: Processos Desejados (TO-BE)
+
+Visão do Fluxo Automatizado
+
+
+Solicitação Estruturada (Formulário)
+        │
+        ▼
+Triagem pela ACF (validação das informações)
+        │
+        ▼
+Workflow Automático de Aprovação do Gestor (Fluig)
+        │
+        ▼
+Tracking de status
+
+
+7. Regras de Negócio (RN)
+
+As regras de negócio definem a inteligência por trás do sistema:
+Código
+Regra de Negócio
+Descrição
+ 
+RN01
+Alçada Multi-Filial
+Permitir selecionar múltiplos CNPJs em um único formulário, somando o valor total para uma única aprovação de alçada.
+RN02
+Validade Documental
+Documentos devem estar dentro da validade ou emitidos há, no máximo, 90 dias.
+RN03
+Condicional de Segmento
+A lista de documentos obrigatórios deve ser alterada dinamicamente conforme o segmento do fornecedor selecionado.
+RN05
+Justificativa de Contratação Direta
+Obrigatória quando o processo não envolver o time de Suprimentos (para fins de auditoria).
+RN06
+Flexibilidade de Gasto 
+Para contratos de natureza variável (ex: Marketing, Tradução ou Demanda), o sistema deve permitir a marcação da flag "Valor Estimado/Variável".
+Quando esta flag estiver ativa, o campo "Valor Total" torna-se opcional na triagem, e o sistema deve exigir apenas a definição da "Tabela de Preços" ou "Valor Hora" como anexo obrigatório.
+RN07
+Partes Relacionadas
+Sinalizada na solicitação a partir da integração com o Protheus
+
+
+8. Requisitos Funcionais
+
+8.1. Acesso
+
+Descrição: Tela inicial de login
+
+Requisitos funcionais:
+Login Local
+Recuperação de Senha
+Criptografia de Senha
+
+
+Critérios de aceite:
+Autenticação via e-mail corporativo e senha (sem integração inicial com TOTVS Identity)
+O sistema deve prever uma funcionalidade mínima de "Esqueci minha senha" via envio de link por e-mail. 
+As senhas nunca devem ser salvas em texto plano no banco de dados (deve-se usar hashing, como BCrypt). 
+Considerar integração com Horacius na arquitetura para integração no futuro
+
+8.2. Solicitação de Contrato
+Descrição: Formulário estruturado para abertura de novas solicitações contratuais.
+
+Requisitos funcionais:
+Formulário com campos obrigatórios e opcionais por segmento (formulário v40: https://docs.google.com/spreadsheets/d/1-s41blfM-f6syyXY3s-Wwz6JXD7A6TzCQS0hjHPznBI/edit?usp=sharing)
+Integração com o cadastro de fornecedores do Protheus via API, não sendo possível cadastrar um novo Fornecedor através da ferramenta. O campo chave deve ser o CNPJ, buscando e auto preenchendo a informação Razão Social e sinalizando se tem ou não parte relacionada
+Upload de documentos com validação automática de completude baseada no tipo de fornecedor e segmento selecionados
+Checklist dinâmico composto por três camadas: documentos padrão nacionais, documentos para fornecedores internacionais (quando aplicável) e documentos complementares por segmento
+Campo "Justificativa de Contratação Direta" obrigatório sempre que o campo "Origem da Demanda" for preenchido como "Área Solicitante/Fora Sistema"
+Validação em tempo real da combinação contábil (Centro de Custo + Classe de Valor + Item Contábil) via API do ERP Protheus
+Ao final da página, deve conter um botão “+” para adicionar novo fornecedor, abrindo um novo formulário com os campos Razão Social, Nº do CNPJ, Contato, Telefone e E-mail
+
+
+Critérios de aceite:
+formulário deve validar campos obrigatórios antes do envio
+formulário deve sinalizar se há partes relacionadas
+tooltip ao lado do campo CNPJ com a informação: Para novos fornecedores, é necessário solicitar o cadastro via Zendesk para a equipe de cadastros
+sistema deve aceitar os formatos de arquivo: PDF, DOCX, XLSX, PNG, JPG
+sistema deve salvar os documentos no GED do Fluig
+sistema deve bloquear o envio da solicitação enquanto houver documentos obrigatórios pendentes no checklist
+A lista de documentos obrigatórios por tipo de fornecedor e segmento deve ser configurável via painel de administração (não é exaustiva — ver seção 8.8)
+O sistema deve impedir o avanço do formulário caso o texto tenha menos de 50 caracteres, garantindo que a área de Administração de Contratos de Fornecedores tenha insumos para futuras auditorias de conformidade. 
+Permitir a inclusão de mais de um fornecedor na solicitação de contratos
+Após a conclusão, a solicitação deve ser enviado para triagem
+
+8.2.1 Validação da Combinação Contábil (ERP Protheus)
+Descrição: Após o preenchimento dos campos de Centro de Custo, Classe de Valor e Item Contábil, o sistema deve acionar a API do ERP Protheus para validar se a combinação é contabilmente válida antes de permitir o avanço ou envio da solicitação.
+
+Trigger de acionamento: A validação é disparada automaticamente ao término do preenchimento do último dos três campos (on blur / on change), sem necessidade de ação manual do usuário.
+
+Fluxo da validação:
+
+
+Usuário preenche Centro de Custo + Classe de Valor + Item Contábil
+        │
+        ▼
+Sistema chama API do ERP Protheus
+(POST /api/contabil/validar-combinacao)
+        │
+        ├── Resposta: VÁLIDA
+        │       └── Campo sinalizado com ✓ (verde)
+        │           Solicitação pode prosseguir
+        │
+        └── Resposta: INVÁLIDA
+                └── Campo sinalizado com ✗ (vermelho)
+                    Mensagem de erro exibida inline
+                    Botão de envio bloqueado até correção
+
+
+Comportamento esperado por cenário:
+
+Combinação válida: Exibe indicador visual de sucesso; libera avanço do formulário
+Combinação inválida: Exibe mensagem de erro inline com orientação de correção; bloqueia envio
+API indisponível / timeout: Exibe aviso de instabilidade; permite salvar rascunho, mas bloqueia envio; registra tentativa no log
+Campos incompletos: Validação não é acionada; campos marcados como obrigatórios
+
+Requisitos técnicos:
+
+Timeout máximo da chamada à API: 5 segundos
+Em caso de timeout ou erro de comunicação, o sistema deve exibir alerta ao usuário e não bloquear silenciosamente
+O resultado da validação (válida/inválida + timestamp) deve ser registrado no log da solicitação para fins de auditoria
+A validação deve ser refeita automaticamente se qualquer um dos três campos for alterado após uma validação anterior
+
+Mensagem de erro sugerida (combinação inválida):
+"A combinação de Centro de Custo, Classe de Valor e Item Contábil informada não é válida no ERP. Verifique os dados com a equipe do Planejamento antes de prosseguir.
+
+8.2.2 Checklist Documental por Tipo de Fornecedor e Segmento
+
+Descrição: O sistema deve montar automaticamente o checklist de documentos obrigatórios ao iniciar uma solicitação, com base em dois critérios selecionados pelo Solicitante: tipo de fornecedor (nacional ou internacional) e segmento do contrato. A lista resultante é composta por até três camadas, aplicadas cumulativamente.
+
+Trigger de acionamento: Imediatamente após o Solicitante selecionar o tipo de fornecedor e o segmento no formulário de solicitação.
+
+# Camada 1 — Documentos Padrão (Fornecedores Nacionais)
+
+Obrigatórios para qualquer solicitação com fornecedor nacional, independentemente do segmento:
+
+
+#
+Documento
+Observação
+1
+Formulário de solicitação aprovado pelo gestor
+Vinculado automaticamente pelo sistema após aprovação no Fluig
+2
+Proposta comercial
+Obrigatória para novos contratos
+3
+
+
+Constituição da Empresa
+Contrato ou Estatuto Social + ata de eleição da diretoria (última atualização) com objeto social compatível
+4
+Representação Legal
+Procuração que elege o signatário do contrato (opcional)
+5
+Cartão CNPJ
+Emissão atualizada
+6
+Certidões Negativas
+Certidão Correcional (CEIS e CNEP)
+7
+Inscrição Fiscal
+Municipal ou DF para serviços; Estadual para fornecimento de produtos
+8
+Documentação para Reajuste
+Convenção Coletiva e planilha de custos (obrigatória apenas quando o reajuste for por dissídio)
+
+
+# Camada 2 — Documentos para Fornecedores Internacionais
+
+Quando o tipo de fornecedor selecionado for Internacional, a Camada 1 é substituída pelos equivalentes internacionais abaixo:
+
+
+#
+Documento
+Observação
+1
+Documento de Constituição da Empresa
+ Equivalente internacional ao Contrato/Estatuto Social
+2
+Prova de Representação Legal
+Equivalente internacional à procuração
+3
+
+
+Tax ID
+Número de Identificação Fiscal (equivalente ao CNPJ)
+
+
+# Camada 3 — Documentos Complementares por Segmento
+
+Adicionados ao checklist de forma cumulativa sobre a Camada 1 ou 2, conforme o segmento selecionado. A lista abaixo representa os segmentos mapeados no MVP e não é exaustiva — novos segmentos e documentos podem ser configurados pelo Administrador (ver seção 8.8):
+
+
+Segmento
+Documentos Complementares Obrigatórios
+Alocação de Mão de Obra
+CND Federal, CRF FGTS, CND Trabalhista
+Ambulância
+Alvará sanitário, Certidões do COREN/CRM/CRF, AFE da Anvisa
+Software ou SaaS
+Comprovação de propriedade (INPI) ou autorização de revenda; aprovação de Governança de Dados/IA
+Segurança e Vigilância
+Alvará no DOU, Certificado da Polícia Federal, Carteira Nacional de Vigilante (CNV
+Transporte de Pessoas
+Apólice de seguro, Registro na ANTT/ARTESP, Certificado de Segurança Veicular (CSV)
+Coworking / Locação
+Alvará, AVCB, IPTU, Matrícula atualizada do imóvel
+
+
+
+Comportamento do checklist dinâmico:
+
+Solicitante seleciona tipo de fornecedor e segmento: Sistema monta o checklist com as camadas aplicáveis
+Solicitante altera o segmento após checklist montado: Sistema recalcula o checklist; documentos já enviados compatíveis com o novo segmento são mantidos
+Solicitante altera tipo de fornecedor (nacional ↔ internacional): Sistema reconstrói o checklist completo; alerta sobre documentos que podem ter sido invalidados
+Documento marcado como opcional pelo Administrador: Item aparece no checklist com indicação "opcional"; não bloqueia envio
+Todos os documentos obrigatórios enviados: Botão "Enviar Solicitação" é habilitado
+Ao menos um documento obrigatório pendente: Botão "Enviar Solicitação" permanece desabilitado com indicação visual dos pendentes
+Caso tenha mais de um fornecedor na solicitação de contrato, deve solicitar os mesmos documentos deste fornecedor adicional, conforme segmento
+
+Requisitos técnicos:
+O checklist deve ser renderizado em tempo real sem recarregamento de página
+O estado de cada item do checklist (pendente / enviado / dispensado) deve ser persistido no rascunho da solicitação
+A lógica de montagem do checklist é baseada na tabela de configuração `tipo_fornecedor × segmento → documentos` (ver seção 8.8 e modelo de dados)
+O sistema deve permitir salvar rascunho, viabilizado que o solicitante continue o preenchimento da solicitação em outro momento, em até 30 dias da criação)
+
+Dependência: A lógica de quais documentos são obrigatórios para cada combinação tipo de fornecedor × segmento é configurada no módulo de Administração (seção 8.8). O sistema vem pré-carregado com os segmentos e documentos listados acima como configuração inicial (seed).
+
+
+8.3. Módulo de Triagem (ACF)
+
+
+Descrição: Tela de análise e validação para o time de Administração de Contratos.
+
+Requisitos funcionais:
+
+Assumir triagem da solicitação de contrato
+
+Critérios de aceite:
+Permitir que a pessoa responsável pela validação documental do time de ACF assuma a triagem da respectiva solicitação, impossibilitando que outra pessoa assuma a triagem da mesma
+
+Visualização consolidada da Solicitação
+
+Critérios de aceite:
+O sistema deve exibir, em uma única tela, todos os dados preenchidos no formulário (Vigência, Índice de Reajuste, Valor, etc.) ao lado da lista de anexos.
+O sistema deve destacar se a solicitação é de Múltiplos CNPJs e listar todos os entes contratantes envolvidos.
+O sistema deve exibir se alguém do time de ACF assumiu a triagem da solicitação
+
+Checklist Dinâmico de Documentos
+	
+Critérios de aceite:
+O sistema deve gerar automaticamente um checklist baseado no Segmento selecionado.
+Para cada documento anexado, o analista deve ter três opções de status: Aprovado, Pendente ou Não Aplicável.
+Bloqueio de Envio: O botão de "Finalizar Triagem" só deve ser habilitado se todos os documentos obrigatórios do segmento estiverem como "Aprovado" ou "Não Aplicável".
+
+Fluxo de Devolução (Rework) 
+
+Critérios de aceite:
+Ao marcar um documento ou campo como "Pendente", o sistema deve exigir obrigatoriamente a inserção de uma Justificativa de Devolução.
+Ao confirmar a devolução, o sistema deve disparar um e-mail automático ao solicitante e alterar o status do contrato para "Ajuste solicitado".
+Após ajuste do solicitante, o processo deve retornar para a mesma pessoa do time de ACF que assumiu a triagem
+Ao retornar para a triagem, o sistema deve disparar um e-mail automático para a pessoa que assumiu a triagem e retornar o status do contrato para “Validação de documento” 
+O sistema deve registrar o log de histórico, permitindo ver quantas vezes o processo "foi e voltou" (métrica de retrabalho).
+
+Comunicação interna centralizada
+
+	Critérios de aceite:
+Habilitar funcionalidade de chat dentro do módulo, para que o solicitante e a pessoa do time de ACF que assumiu a triagem possam se comunicar de forma ágil e centralizada
+
+
+Gatilhos de Conformidade Especiais
+
+	Critérios de aceite:
+Se o campo "Compartilha dados pessoais?" for "Sim", o sistema deve exibir um aviso de que a aprovação final depende da Governança de Dados/IA.
+Se for Alocação de Mão de Obra (>22h/mês), o sistema deve validar se os campos de CND Federal, FGTS e CND Trabalhista foram preenchidos e anexados.
+
+Conclusão da Triagem
+
+Critérios de aceite:
+Envio automático para aprovação do gestor ao finalizar
+
+Temporizador
+
+Critérios de aceite:
+- O sistema deve registrar a data/hora de cada transição de etapa para medir o ciclo de vida da solicitação do contrato.
+- O sistema deve disparar um e-mail automático para a pessoa que assumiu a triagem a cada 5 dias, para lembrá-la de concluir a tarefa (status “em validação de documento”)
+
+
+
+8.4. Workflow Aprovações (Integração Fluig)
+
+Descrição: Sistema dispara workflow de aprovação da Solicitação de Contrato no Fluig
+
+Requisitos Funcionais:
+Handshake Fluig (Sincronização de Status)
+Critério de Aceite:
+Ao finalizar a triagem, o sistema "dispara" o processo de aprovação no Fluig por meio de Workflow contendo os dados da requisição
+O sistema deve possuir um serviço de escuta (webhook ou polling) para consumir o status final do workflow no Fluig. 
+- Se a solicitação do contrato for Aprovado no Fluig, o sistema deve atualizar o status para "Aprovado" e registrar a data da aprovação.
+- Se for Reprovado/Cancelado, o sistema deve retroceder o status para "Ajuste Solicitado", notificando o analista ACF e o Solicitante com o parecer do aprovador
+O sistema deve disparar um e-mail automático para a pessoa que assumiu a triagem a cada 5 dias, para informar que o processo ainda está pendente de aprovações (status “Aguardando aprovação do gestor”) - Podemos utilizar o API Hub para isso
+
+8.5 Consulta de status (Tracking)
+
+Descrição: Área de acompanhamento do ciclo de vida da solicitação do contrato.
+
+Requisitos funcionais:
+Visualização do status atual do contrato em timeline
+Histórico completo de eventos e aprovações
+Filtros por status, período e responsável
+Registro automático de quanto tempo o processo ficou em cada etapa para fins de KPI.
+
+Status possíveis: Rascunho → Validação de documentação → Ajuste Solicitado → Aguardando aprovação do gestor → Concluído → Cancelado
+
+
+
+
+8.8 Configuração de Documentos por Tipo de Fornecedor e Segmento
+
+Descrição: Módulo de administração que permite gerenciar a tabela de regras `tipo de fornecedor × segmento → lista de documentos obrigatórios`. Como a lista não é exaustiva, o sistema deve ser flexível o suficiente para que novos segmentos e documentos sejam adicionados sem necessidade de alteração de código.
+
+Requisitos funcionais:
+- Cadastro e edição de segmentos (nome, descrição, status ativo/inativo)
+- Cadastro e edição de tipos de documento (nome, descrição, obrigatório/opcional, aplicável a nacional/internacional/ambos)
+- Associação de documentos a combinações de tipo de fornecedor × segmento
+- Capacidade de marcar documentos como obrigatórios ou opcionais por combinação
+- Definição de documentos condicionais (ex: documentação para reajuste, exigida somente quando o motivo for dissídio)
+- Visualização da matriz completa de regras vigentes
+- Histórico de alterações com identificação do responsável e data
+
+Critérios de aceite:
+- O Administrador deve conseguir criar um novo segmento e associar documentos sem acionar a equipe de desenvolvimento
+- Alterações nas regras não afetam solicitações já em andamento
+- A matriz de regras deve ser exportável para revisão pela ACF e Jurídico
+
+Matriz de configuração inicial (seed do sistema):
+
+
+Tipo de Fornecedor
+Segmento
+Documentos Obrigatórios
+Nacional
+Todos
+Formulário aprovado, Proposta comercial, Constituição da empresa, Representação legal, Cartão CNPJ, Certidões negativas (CEIS/CNEP), Inscrição fiscal
+Nacional
+Todos (quando reajuste por dissídio)
+Convenção coletiva, Planilha de custos
+Nacional
+Alocação de Mão de Obra
+CND Federal, CRF FGTS, CND Trabalhista
+Nacional
+Ambulância
+Alvará sanitário, Certidões COREN/CRM/CRF, AFE Anvisa
+Nacional 
+Software ou SaaS
+Comprovação de propriedade (INPI) ou autorização de revenda, Aprovação Governança de Dados/IA
+Nacional 
+Segurança e Vigilância
+Alvará no DOU, Certificado da Polícia Federal, CNV
+Nacional
+Transporte de Pessoas
+Apólice de seguro, Registro ANTT/ARTESP, CSV
+Nacional 
+Coworking / Locação
+Alvará, AVCB, IPTU, Matrícula atualizada do imóvel
+Internacional
+Todos
+Documento de constituição, Prova de representação legal, Tax ID
+
+
+*Nota: Esta tabela é a configuração inicial do sistema. Novos segmentos, documentos e combinações podem ser adicionados pelo Administrador a qualquer momento via painel de configuração.
+
+
+
+10. Integrações
+
+
+Sistema
+Tipo
+Dados Trafegados
+Direção
+Protheus 
+API REST
+Centro de Custo, Classe de Valor, Item Contábil, Fornecedores (Razão Social, CNPJ e partes relacionadas*), Produtos
+Leitura (ERP → Sistema)
+FLUIG
+API / Webhook
+ Aprovações
+Bidirecional
+
+
+
+*Nota: Exemplo de sinalização de partes relacionadas no formulário do Fluig com integrado ao Protheus
+
+
+11.  Segurança, Permissões e RBAC
+
+11.1 Modelo de Controle de Acesso
+O sistema implementa RBAC (Role-Based Access Control) com os seguintes princípios:
+Mínimo privilégio: cada usuário acessa apenas o necessário para sua função
+Segregação de funções (SoD): ações críticas não podem ser executadas pelo mesmo usuário
+Escopo: acesso limitado por filial e/ou centro de custo
+
+11.2 Perfis e Permissões
+
+Perfil
+Solicitação
+Documentos
+Triagem
+Administração
+Solicitante
+Criar / Editar (próprias)
+Upload
+—
+—
+Gestor
+Visualizar
+Visualizar
+—
+ —
+Triagem (ACF)
+Visualizar
+Upload / Aprovar / Rejeitar
+Classificar / Devolver
+—
+Administrador
+Todos
+Todos
+Todos
+Gerenciar usuários e regras
+
+
+
+11.3 Controle por Escopo
+
+ACF → Visualiza todos as solicitações de contratos de todas as áreas
+Gestor → Visualiza contratos do seu centro de custo
+Solicitante → Visualiza apenas suas próprias solicitações
+              (exceto quando o Gestor concede acesso pontual)
+
+11.4 Regras de Segurança
+
+- Um usuário pode acumular múltiplos perfis (permissões são cumulativas)
+- Ações críticas exigem: log obrigatório + identificação do usuário + timestamp
+- Autenticação via e-mail corporativo e senha (sem integração inicial com TOTVS Identity)
+- Sessões com expiração configurável
+- As senhas nunca devem ser salvas em texto plano no banco de dados (deve-se usar hashing, como BCrypt)
+
+11.5 Logs e Auditoria
+
+Todas as seguintes ações devem ser registradas:
+
+Categoria
+Ações Registradas 
+Usuários
+Criação, edição, desativação, alteração de perfil
+Solicitações de Contratos
+Criação, edição, aprovação, reprovação, encerramento
+Documentos
+Upload, download, exclusão
+Medições
+Criação, aprovação, rejeição
+Aprovações
+Todas as aprovações e reprovações com parecer
+Acessos
+Login, logout, tentativas falhas
+
+
+Logs devem ser consultáveis por administradores e exportáveis para dossiês de auditoria.
+
+12. Requisitos Não Funcionais
+Interface: Seguir o padrão visual TOTVS (PO.UI).
+Dados: Criptografia de documentos em repouso e em trânsito.
+Performance: Suportar ~1.200 contratos vigentes e ~160 operações mensais.
+Escalabilidade: Suporte a expansão de perfis e regras sem refatoração estrutural
+Segurança: Criptografia em trânsito (TLS 1.2+) e em repouso; logs imutáveis
+Conformidade: LGPD, GDPR (se aplicável), auditabilidade completa
+Usabilidade: Interface responsiva, suporte a navegadores modernos
+Internacionalização: Suporte inicial a PT-BR; estrutura preparada para multilíngue
+
+13. Métricas de Sucesso (KPIs)
+Lead Time Total: Redução do tempo médio entre a solicitação e triagem finalizada.
+Taxa de Devolução: % de solicitações que retornam por erro documental na triagem.
+
+
+Considerações do time:
+já considerar grupo de empresas?
+vamos usar o módulo de contratos do protheus na evolução (quando incluirmos cadastro do contrato)?
+teste a/b no mvp pra mensurar impacto 
+BE node.js depois migra para C#
+FE angular depois migra para React
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

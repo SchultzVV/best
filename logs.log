@@ -1,0 +1,308 @@
+
+[1mMotor de Triagem Documental — Demo de Endpoints[0m
+[2m  Base URL : http://localhost:8001[0m
+[2m  API Key  : test-sec...[0m
+
+Verificando container... [0;32mOK[0m
+
+
+[1m[0;36m━━  Cenário 1/8 — Health Check  ━━[0m
+[1m[0;35m  GET   [0m[0;34m/health[0m
+
+[1m[0;33m  Descrição:[0m Endpoint público (sem auth). Verifica se o serviço está vivo.
+
+[2m[0;32m  ┌─ OUTPUT ────────────────────────────────────────────────[0m
+  │  {
+  │    "status": "ok",
+  │    "service": "motor-triagem"
+  │  }
+[2m[0;32m  └─────────────────────────────────────────────────────────[0m
+[1m[0;33m  HTTP Status:[0m 200
+
+[1m[0;36m━━  Cenário 2/8 — Checklist — todos os documentos enviados  ━━[0m
+[1m[0;35m  POST  [0m[0;34m/checklist/validate[0m
+
+[1m[0;33m  Descrição:[0m Checklist 100% completo — todos obrigatórios enviados, opcional nao_aplicavel com justificativa.
+[2m[0;33m  ┌─ INPUT ─────────────────────────────────────────────────[0m
+  │  {
+  │    "solicitacao_id": "demo-001",
+  │    "tipo_fornecedor": "nacional",
+  │    "segmento": "tecnologia",
+  │    "compartilha_dados_pessoais": false,
+  │    "alocacao_mao_obra": false,
+  │    "itens": [
+  │      {
+  │        "tipo_documento_id": "d1",
+  │        "nome": "Cartão CNPJ",
+  │        "obrigatorio": true,
+  │        "status": "enviado"
+  │      },
+  │      {
+  │        "tipo_documento_id": "d2",
+  │        "nome": "Contrato Social",
+  │        "obrigatorio": true,
+  │        "status": "enviado"
+  │      },
+  │      {
+  │        "tipo_documento_id": "d3",
+  │        "nome": "Proposta Comercial",
+  │        "obrigatorio": true,
+  │        "status": "enviado"
+  │      },
+  │      {
+  │        "tipo_documento_id": "d4",
+  │        "nome": "Procuração",
+  │        "obrigatorio": false,
+  │        "status": "nao_aplicavel",
+  │        "justificativa_nao_aplicavel": "Sócio-administrador assina diretamente"
+  │      }
+  │    ]
+  │  }
+[2m[0;33m  └─────────────────────────────────────────────────────────[0m
+
+[2m[0;32m  ┌─ OUTPUT ────────────────────────────────────────────────[0m
+  │  {
+  │    "detail": "X-API-Key inválida ou ausente."
+  │  }
+[2m[0;32m  └─────────────────────────────────────────────────────────[0m
+[1m[0;33m  HTTP Status:[0m 401
+
+[1m[0;36m━━  Cenário 3/8 — Checklist — com bloqueadores e alertas  ━━[0m
+[1m[0;35m  POST  [0m[0;34m/checklist/validate[0m
+
+[1m[0;33m  Descrição:[0m Doc obrigatório pendente + nao_aplicavel sem justificativa + compartilha dados pessoais.
+[2m[0;33m  ┌─ INPUT ─────────────────────────────────────────────────[0m
+  │  {
+  │    "solicitacao_id": "demo-002",
+  │    "tipo_fornecedor": "nacional",
+  │    "segmento": "saude",
+  │    "compartilha_dados_pessoais": true,
+  │    "alocacao_mao_obra": true,
+  │    "itens": [
+  │      {
+  │        "tipo_documento_id": "d1",
+  │        "nome": "Cartão CNPJ",
+  │        "obrigatorio": true,
+  │        "status": "enviado"
+  │      },
+  │      {
+  │        "tipo_documento_id": "d2",
+  │        "nome": "Contrato Social",
+  │        "obrigatorio": true,
+  │        "status": "pendente"
+  │      },
+  │      {
+  │        "tipo_documento_id": "d3",
+  │        "nome": "Certidão Negativa",
+  │        "obrigatorio": true,
+  │        "status": "pendente",
+  │        "observacao_analista": "Data de emissão vencida"
+  │      },
+  │      {
+  │        "tipo_documento_id": "d4",
+  │        "nome": "Procuração",
+  │        "obrigatorio": false,
+  │        "status": "nao_aplicavel"
+  │      }
+  │    ]
+  │  }
+[2m[0;33m  └─────────────────────────────────────────────────────────[0m
+
+[2m[0;32m  ┌─ OUTPUT ────────────────────────────────────────────────[0m
+  │  {
+  │    "detail": "X-API-Key inválida ou ausente."
+  │  }
+[2m[0;32m  └─────────────────────────────────────────────────────────[0m
+[1m[0;33m  HTTP Status:[0m 401
+
+[1m[0;36m━━  Cenário 4/8 — Triagem — score alto → aprovado por regex  ━━[0m
+[1m[0;35m  POST  [0m[0;34m/triagem/analyze[0m
+
+[1m[0;33m  Descrição:[0m Documentos com CNPJ ativo, certidões regulares, proposta aprovada → score ≥ 70, LLM não chamado.
+[2m[0;33m  ┌─ INPUT ─────────────────────────────────────────────────[0m
+  │  {
+  │    "solicitacao_id": "demo-003",
+  │    "tipo_fornecedor": "nacional",
+  │    "segmento": "tecnologia",
+  │    "compartilha_dados_pessoais": false,
+  │    "alocacao_mao_obra": false,
+  │    "documentos": [
+  │      {
+  │        "tipo_documento_id": "d1",
+  │        "nome": "Cartão CNPJ",
+  │        "texto_extraido": "CNPJ: 12.345.678/0001-90 SITUAÇÃO CADASTRAL: ATIVA DATA DE ABERTURA: 10/03/2015",
+  │        "status_acf": "aprovado"
+  │      },
+  │      {
+  │        "tipo_documento_id": "d2",
+  │        "nome": "Contrato Social",
+  │        "texto_extraido": "CONTRATO SOCIAL da empresa XYZ Tecnologia Ltda, registrado na Junta Comercial. Sócios signatários identificados.",
+  │        "status_acf": "aprovado"
+  │      },
+  │      {
+  │        "tipo_documento_id": "d3",
+  │        "nome": "Certidão Negativa Federal",
+  │        "texto_extraido": "Certidão Negativa de Débitos. Situação: REGULAR. Válida até 31/12/2026.",
+  │        "status_acf": "aprovado"
+  │      }
+  │    ]
+  │  }
+[2m[0;33m  └─────────────────────────────────────────────────────────[0m
+
+[2m[0;32m  ┌─ OUTPUT ────────────────────────────────────────────────[0m
+  │  {
+  │    "detail": "X-API-Key inválida ou ausente."
+  │  }
+[2m[0;32m  └─────────────────────────────────────────────────────────[0m
+[1m[0;33m  HTTP Status:[0m 401
+
+[1m[0;36m━━  Cenário 5/8 — Triagem — score baixo → reprovado por regex  ━━[0m
+[1m[0;35m  POST  [0m[0;34m/triagem/analyze[0m
+
+[1m[0;33m  Descrição:[0m Documento menciona falência e situação irregular → score ≤ 30, reprovado sem chamar LLM.
+[2m[0;33m  ┌─ INPUT ─────────────────────────────────────────────────[0m
+  │  {
+  │    "solicitacao_id": "demo-004",
+  │    "tipo_fornecedor": "nacional",
+  │    "segmento": "logistica",
+  │    "compartilha_dados_pessoais": false,
+  │    "alocacao_mao_obra": false,
+  │    "documentos": [
+  │      {
+  │        "tipo_documento_id": "d1",
+  │        "nome": "Cartão CNPJ",
+  │        "texto_extraido": "CNPJ: 99.888.777/0001-11 SITUAÇÃO CADASTRAL: INAPTA MOTIVO: OMISSÃO DE DECLARAÇÕES",
+  │        "status_acf": "reprovado",
+  │        "observacao_acf": "CNPJ com situação irregular junto à Receita Federal"
+  │      },
+  │      {
+  │        "tipo_documento_id": "d2",
+  │        "nome": "Certidão de Falência",
+  │        "texto_extraido": "Certifica que a empresa ABC Logística Ltda possui processo de falência decretada em 15/02/2025. Processo número 1234/2025.",
+  │        "status_acf": "reprovado",
+  │        "observacao_acf": "Empresa em processo de falência"
+  │      }
+  │    ]
+  │  }
+[2m[0;33m  └─────────────────────────────────────────────────────────[0m
+
+[2m[0;32m  ┌─ OUTPUT ────────────────────────────────────────────────[0m
+  │  {
+  │    "detail": "X-API-Key inválida ou ausente."
+  │  }
+[2m[0;32m  └─────────────────────────────────────────────────────────[0m
+[1m[0;33m  HTTP Status:[0m 401
+
+[1m[0;36m━━  Cenário 6/8 — Triagem — zona cinza → via LLM (ou fallback)  ━━[0m
+[1m[0;35m  POST  [0m[0;34m/triagem/analyze[0m
+
+[1m[0;33m  Descrição:[0m Score entre 30–70 → motor regex não decide, chama LLM. Se LLM indisponível, retorna confianca=0 e decisão conservadora.
+[2m[0;33m  ┌─ INPUT ─────────────────────────────────────────────────[0m
+  │  {
+  │    "solicitacao_id": "demo-005",
+  │    "tipo_fornecedor": "nacional",
+  │    "segmento": "consultoria",
+  │    "compartilha_dados_pessoais": false,
+  │    "alocacao_mao_obra": false,
+  │    "documentos": [
+  │      {
+  │        "tipo_documento_id": "d1",
+  │        "nome": "Cartão CNPJ",
+  │        "texto_extraido": "CNPJ: 55.444.333/0001-22 SITUAÇÃO CADASTRAL: ATIVA",
+  │        "status_acf": "pendente"
+  │      },
+  │      {
+  │        "tipo_documento_id": "d2",
+  │        "nome": "Proposta Comercial",
+  │        "texto_extraido": "Proposta de consultoria estratégica. Valor: R$ 80.000,00.",
+  │        "status_acf": "pendente",
+  │        "observacao_acf": "Aguardando aprovação do gestor"
+  │      }
+  │    ]
+  │  }
+[2m[0;33m  └─────────────────────────────────────────────────────────[0m
+
+[2m[0;32m  ┌─ OUTPUT ────────────────────────────────────────────────[0m
+  │  {
+  │    "detail": "X-API-Key inválida ou ausente."
+  │  }
+[2m[0;32m  └─────────────────────────────────────────────────────────[0m
+[1m[0;33m  HTTP Status:[0m 401
+
+[1m[0;36m━━  Cenário 7/8 — Autenticação — chave inválida → 401  ━━[0m
+[1m[0;35m  POST  [0m[0;34m/checklist/validate[0m
+
+[1m[0;33m  Descrição:[0m Demonstração do erro de auth. Chave errada retorna 401 Unauthorized.
+[2m[0;33m  ┌─ INPUT ─────────────────────────────────────────────────[0m
+  │  {
+  │    "X-API-Key": "chave-errada"
+  │  }
+[2m[0;33m  └─────────────────────────────────────────────────────────[0m
+
+[2m[0;32m  ┌─ OUTPUT ────────────────────────────────────────────────[0m
+  │  {
+  │    "detail": "X-API-Key inválida ou ausente."
+  │  }
+[2m[0;32m  └─────────────────────────────────────────────────────────[0m
+[1m[0;33m  HTTP Status:[0m 401
+
+[1m[0;36m━━  Cenário 8/8 — Triagem — payload_triagem.json (arquivo real)  ━━[0m
+[1m[0;35m  POST  [0m[0;34m/triagem/analyze[0m
+
+[1m[0;33m  Descrição:[0m Envia o arquivo payload_triagem.json completo — cenário real com 4 documentos aprovados.
+
+[2m[0;33m  ┌─ INPUT ─────────────────────────────────────────────────[0m
+  │  {
+  │    "solicitacao_id": "sol-001",
+  │    "tipo_fornecedor": "nacional",
+  │    "segmento": "tecnologia",
+  │    "compartilha_dados_pessoais": false,
+  │    "alocacao_mao_obra": false,
+  │    "observacao_geral": "Fornecedor com histórico de contratos anteriores sem ocorrências",
+  │    "documentos": [
+  │      {
+  │        "tipo_documento_id": "doc-001",
+  │        "nome": "Cartão CNPJ",
+  │        "texto_extraido": "CNPJ: 12.345.678/0001-90 SITUAÇÃO CADASTRAL: ATIVA DATA DE ABERTURA: 10/03/2015",
+  │        "observacao_acf": "CNPJ ativo e regular. Emissão recente.",
+  │        "status_acf": "aprovado"
+  │      },
+  │      {
+  │        "tipo_documento_id": "doc-002",
+  │        "nome": "Contrato Social",
+  │        "texto_extraido": "CONTRATO SOCIAL da empresa XYZ Tecnologia Ltda, registrado na Junta Comercial do Estado de São Paulo. Sócios signatários identificados e procuração em vigor.",
+  │        "observacao_acf": "Contrato social com ata de eleição atual. Representação legal confirmada.",
+  │        "status_acf": "aprovado"
+  │      },
+  │      {
+  │        "tipo_documento_id": "doc-003",
+  │        "nome": "Proposta Comercial",
+  │        "texto_extraido": "Proposta comercial para prestação de serviços de desenvolvimento de software. Valor: R$ 150.000,00. Vigência: 12 meses. Aprovado pelo gestor responsável.",
+  │        "observacao_acf": "Proposta dentro do valor de alçada. Vigência adequada.",
+  │        "status_acf": "aprovado"
+  │      },
+  │      {
+  │        "tipo_documento_id": "doc-004",
+  │        "nome": "Certidão Negativa Federal",
+  │        "texto_extraido": "Certidão Negativa de Débitos relativos aos Tributos Federais e à Dívida Ativa da União. Situação: REGULAR. Válido até 31/12/2026.",
+  │        "observacao_acf": "Certidão válida e dentro do prazo.",
+  │        "status_acf": "aprovado"
+  │      }
+  │    ]
+  │  }
+[2m[0;33m  └─────────────────────────────────────────────────────────[0m
+
+[2m[0;32m  ┌─ OUTPUT ────────────────────────────────────────────────[0m
+  │  {
+  │    "detail": "X-API-Key inválida ou ausente."
+  │  }
+[2m[0;32m  └─────────────────────────────────────────────────────────[0m
+[1m[0;33m  HTTP Status:[0m 401
+
+[2m════════════════════════════════════════════════════════[0m
+[1m  Demo concluída — 8 cenários executados[0m
+[2m  Base URL : http://localhost:8001[0m
+[2m  Docs     : http://localhost:8001/docs[0m
+[2m  Schema   : http://localhost:8001/openapi.json[0m
+[2m════════════════════════════════════════════════════════[0m
+
